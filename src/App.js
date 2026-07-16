@@ -127,7 +127,7 @@ const HomePage = () => {
   const [activeTab, setActiveTab] = useState('ongoing');
 
   const fetchMatches = () => {
-    fetch('http://localhost:8000/api/matches')
+    fetch('https://wc26-backend-1.onrender.com/api/matches')
       .then(res => res.json())
       .then(data => setMatches(data))
       .catch(err => console.error("Error fetching matches:", err));
@@ -137,7 +137,7 @@ const HomePage = () => {
 
   const handleSync = () => {
     setSyncing(true);
-    fetch('http://localhost:8000/api/sync', { method: 'POST' })
+    fetch('https://wc26-backend-1.onrender.com/api/sync', { method: 'POST' })
       .then(res => res.json())
       .then(data => { console.log(data.message); fetchMatches(); })
       .catch(err => console.error("Error syncing:", err))
@@ -243,7 +243,7 @@ const ScoresPage = () => {
   const [statError, setStatError] = useState(null);
 
   useEffect(() => {
-    fetch('http://localhost:8000/api/matches')
+    fetch('https://wc26-backend-1.onrender.com/api/matches')
       .then(res => res.json())
       .then(data => {
         const sortedFinished = data.filter(m => m.status === 'FINISHED' || m.status === 'AWARDED').sort((a, b) => new Date(b.utc_date) - new Date(a.utc_date));
@@ -256,7 +256,7 @@ const ScoresPage = () => {
     if (selectedMatch) {
       setLoadingStats(true);
       setStatError(null);
-      fetch(`http://localhost:8000/api/match-stats/${selectedMatch.team1}/${selectedMatch.team2}`)
+      fetch(`https://wc26-backend-1.onrender.com/api/match-stats/${selectedMatch.team1}/${selectedMatch.team2}`)
         .then(res => res.json())
         .then(data => {
           if (data.error) {
@@ -446,7 +446,7 @@ const AiChatPage = () => {
     setIsLoading(true);
 
     try {
-      const response = await fetch('http://localhost:8000/api/chat', {
+      const response = await fetch('https://wc26-backend-1.onrender.com/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ message: input })
@@ -660,7 +660,7 @@ const MyXIPage = () => {
     const prompt = `I have built this Dream XI football team playing in a ${formation} formation: ${teamString}. You are an elite robotic football analyst. Rate this team out of 10. Give me a brief tactical breakdown. List 2 Pros and 2 Cons of this lineup. Format it cleanly without any intro fluff.`;
 
     try {
-      const response = await fetch("http://localhost:8000/api/chat", {
+      const response = await fetch("https://wc26-backend-1.onrender.com/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message: prompt })
