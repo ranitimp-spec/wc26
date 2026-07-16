@@ -450,12 +450,12 @@ const ScoresPage = () => {
         <div className="p-5 md:p-12">
           {loading ? (
             <div className="flex flex-col justify-center items-center py-12 md:py-20 text-[#111]">
-              <RefreshCw className="animate-spin text-[#D4F870] mb-4" size={36} md:size={44} />
+              <RefreshCw className="animate-spin text-[#D4F870] mb-4 w-[36px] h-[36px] md:w-[44px] md:h-[44px]" />
               <p className="font-black uppercase tracking-widest text-xs md:text-sm text-zinc-400">Processing Variables...</p>
             </div>
           ) : error ? (
             <div className="flex flex-col items-center py-8 md:py-12 text-zinc-500 bg-zinc-50 rounded-2xl border border-zinc-200">
-              <AlertCircle size={32} md:size={40} className="text-red-500 mb-4" />
+              <AlertCircle className="text-red-500 mb-4 w-[32px] h-[32px] md:w-[40px] md:h-[40px]" />
               <p className="text-base md:text-lg font-bold text-[#111] px-4 text-center">{error}</p>
             </div>
           ) : arenaResult ? (
@@ -491,7 +491,7 @@ const ScoresPage = () => {
             </div>
           ) : (
             <div className="flex flex-col items-center justify-center py-12 md:py-20 text-zinc-400 text-center px-4">
-              <Bot size={40} md:size={48} className="mb-3 md:mb-4 opacity-40 text-black" />
+              <Bot className="mb-3 md:mb-4 opacity-40 text-black w-[40px] h-[40px] md:w-[48px] md:h-[48px]" />
               <p className="font-bold text-base md:text-lg text-zinc-700">Arena Awaiting Matrix Initiation</p>
               <p className="text-[10px] md:text-xs max-w-xs mt-2 font-medium">Type in your parameters or pick one of the historical presets to generate high-fidelity AI metrics.</p>
             </div>
@@ -855,7 +855,7 @@ const MyXIPage = () => {
             <div className="p-6 md:p-10 overflow-y-auto text-[#111] text-sm md:text-lg font-medium leading-relaxed whitespace-pre-wrap bg-white custom-scrollbar">
               {isAnalyzing ? (
                 <div className="flex flex-col items-center justify-center py-16 md:py-20 text-[#111]">
-                  <RefreshCw className="animate-spin mb-4 md:mb-6 text-[#D4F870]" size={40} md:size={56} />
+                  <RefreshCw className="animate-spin mb-4 md:mb-6 text-[#D4F870] w-[40px] h-[40px] md:w-[56px] md:h-[56px]" />
                   <p className="font-bold tracking-widest uppercase text-[10px] md:text-xs text-zinc-400">Processing Tactical Parameters...</p>
                 </div>
               ) : (
