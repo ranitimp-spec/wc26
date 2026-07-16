@@ -14,8 +14,7 @@ const getCountryCode = (teamName) => {
     'Japan': 'jp', 'South Korea': 'kr', 'Morocco': 'ma', 'Senegal': 'sn',
     'Australia': 'au', 'Switzerland': 'ch', 'Poland': 'pl', 'Uruguay': 'uy',
     'Belgium': 'be', 'Denmark': 'dk', 'Serbia': 'rs', 'Wales': 'gb-wls',
-    'Norway': 'no', 'Italy': 'it', 'Egypt': 'eg', 'South Africa': 'za',
-    'Ghana': 'gh', 'Cameroon': 'cm', 'Algeria': 'dz'
+    'Norway': 'no', 'Italy': 'it'
   };
   return codes[teamName] || 'un'; 
 };
@@ -32,7 +31,6 @@ const formatToIST = (utcString) => {
 // --- COMPONENTS ---
 const Navbar = () => {
   const location = useLocation();
-  const [isOpen, setIsOpen] = useState(false);
   const navItems = [
     { path: '/', label: 'Home' },
     { path: '/scores', label: 'AI Arena' },
@@ -41,64 +39,24 @@ const Navbar = () => {
   ];
 
   return (
-    <nav className="bg-[#F4F4F0] text-[#111] py-6 px-4 md:px-8 sticky top-0 z-50 border-b border-zinc-200">
-      <div className="max-w-6xl mx-auto flex items-center justify-between">
-        <div className="text-3xl font-black tracking-tighter flex items-center gap-2">
-          <div className="w-6 h-6 bg-[#111] transform rotate-45 rounded-sm"></div>
-          WC26
-        </div>
-        
-        {/* Desktop Navigation */}
-        <div className="hidden md:flex space-x-8">
-          {navItems.map((item) => {
-            const isActive = location.pathname === item.path;
-            return (
-              <Link ${isActive 'text-[#111] 'text-zinc-500 : ? border-[#111] border-b-2 className="{`text-sm" font-semibold hover:text-[#111]'}`} key="{item.path}" pb-1' to="{item.path}" transition-all>
-                {item.label}
-              </Link>
-            );
-          })}
-        </div>
-        
-        <div className="hidden md:block">
-          <button className="bg-[#D4F870] text-[#111] px-6 py-2.5 rounded-full font-bold text-sm hover:bg-[#bce055] transition-colors shadow-sm">
-            Sign In
-          </button>
-        </div>
-
-        {/* Mobile Hamburger Trigger */}
-        <button 
-          onClick={() => setIsOpen(!isOpen)} 
-          className="md:hidden flex items-center p-2 text-[#111] focus:outline-none"
-        >
-          {isOpen ? <X size="{24}"/> : (
-            <div className="space-y-1.5">
-              <span className="block w-6 h-0.5 bg-[#111]"></span>
-              <span className="block w-6 h-0.5 bg-[#111]"></span>
-              <span className="block w-6 h-0.5 bg-[#111]"></span>
-            </div>
-          )}
-        </button>
+    <nav className="bg-[#F4F4F0] text-[#111] py-6 px-4 md:px-8 sticky top-0 z-50 flex items-center justify-between">
+      <div className="text-3xl font-black tracking-tighter flex items-center gap-2">
+        <div className="w-6 h-6 bg-[#111] transform rotate-45 rounded-sm"></div>
+        WC26
       </div>
-
-      {/* Mobile Menu Drawer */}
-      {isOpen && (
-        <div className="md:hidden mt-4 bg-[#F4F4F0] border-t border-zinc-200 py-4 px-2 space-y-3 flex flex-col">
-          {navItems.map((item) => {
-            const isActive = location.pathname === item.path;
-            return (
-              <Link key="{item.path}" onClick="{()" to="{item.path}"> setIsOpen(false)}
-                className={`text-base font-bold transition-all py-2 px-4 rounded-xl ${isActive ? 'bg-[#111] text-white' : 'text-zinc-600 hover:bg-zinc-200 hover:text-[#111]'}`}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
-          <button className="w-full bg-[#D4F870] text-[#111] py-3 rounded-xl font-bold text-sm hover:bg-[#bce055] transition-colors shadow-sm">
-            Sign In
-          </button>
-        </div>
-      )}
+      <div className="hidden md:flex space-x-8">
+        {navItems.map((item) => {
+          const isActive = location.pathname === item.path;
+          return (
+            <Link key={item.path} to={item.path} className={`text-sm font-semibold transition-all ${isActive ? 'text-[#111] border-b-2 border-[#111] pb-1' : 'text-zinc-500 hover:text-[#111]'}`}>
+              {item.label}
+            </Link>
+          );
+        })}
+      </div>
+      <button className="bg-[#D4F870] text-[#111] px-6 py-2.5 rounded-full font-bold text-sm hover:bg-[#bce055] transition-colors shadow-sm">
+        Sign In
+      </button>
     </nav>
   );
 };
@@ -119,14 +77,14 @@ const TournamentBracket = ({ matches }) => {
       <div className="flex flex-col bg-[#1A1A1A] text-white text-sm w-56 mb-4 flex-shrink-0 shadow-lg rounded-2xl group hover:-translate-y-1 transition-transform">
         <div className={`flex items-center justify-between p-4 border-b border-zinc-800 rounded-t-2xl transition-colors ${isWinner1 ? 'font-bold' : 'text-zinc-500'}`}>
           <div className="flex items-center space-x-3 truncate pr-2">
-            <img src={`[https://flagcdn.com/w40/$](https://flagcdn.com/w40/$){getCountryCode(match.team1)}.png`} alt={match.team1} className="w-6 h-4 rounded-sm object-cover opacity-90" />
+            <img src={`https://flagcdn.com/w40/${getCountryCode(match.team1)}.png`} alt={match.team1} className="w-6 h-4 rounded-sm object-cover opacity-90" />
             <span className="truncate">{match.team1}</span>
           </div>
           <span className={isWinner1 ? 'text-[#D4F870]' : ''}>{match.status === 'FINISHED' ? match.score1 : '-'}</span>
         </div>
         <div className={`flex items-center justify-between p-4 rounded-b-2xl transition-colors ${isWinner2 ? 'font-bold' : 'text-zinc-500'}`}>
           <div className="flex items-center space-x-3 truncate pr-2">
-            <img src={`[https://flagcdn.com/w40/$](https://flagcdn.com/w40/$){getCountryCode(match.team2)}.png`} alt={match.team2} className="w-6 h-4 rounded-sm object-cover opacity-90" />
+            <img src={`https://flagcdn.com/w40/${getCountryCode(match.team2)}.png`} alt={match.team2} className="w-6 h-4 rounded-sm object-cover opacity-90" />
             <span className="truncate">{match.team2}</span>
           </div>
           <span className={isWinner2 ? 'text-[#D4F870]' : ''}>{match.status === 'FINISHED' ? match.score2 : '-'}</span>
@@ -144,16 +102,16 @@ const TournamentBracket = ({ matches }) => {
         <div className="flex space-x-12 min-w-max items-stretch justify-start">
           <div className="flex flex-col justify-between space-y-6">
             <span className="text-zinc-400 text-xs uppercase font-bold mb-2 tracking-widest">Quarter Finals</span>
-            {qfMatches.length > 0 ? qfMatches.map(m => <BracketMatch key="{m.id}" match="{m}"/>) : <BracketMatch/>}
+            {qfMatches.length > 0 ? qfMatches.map(m => <BracketMatch key={m.id} match={m} />) : <BracketMatch />}
           </div>
           <div className="flex flex-col justify-around space-y-6 relative py-8">
             <span className="text-zinc-400 text-xs uppercase font-bold mb-2 tracking-widest absolute top-0">Semi Finals</span>
-            {sfMatches.length > 0 ? sfMatches.map(m => <BracketMatch key="{m.id}" match="{m}"/>) : <BracketMatch/>}
+            {sfMatches.length > 0 ? sfMatches.map(m => <BracketMatch key={m.id} match={m} />) : <BracketMatch />}
           </div>
           <div className="flex flex-col justify-center space-y-6 relative">
             <span className="text-zinc-400 text-xs uppercase font-bold mb-2 tracking-widest absolute top-1/2 -mt-16">Final</span>
             <div className="ring-4 ring-[#D4F870]/30 rounded-2xl shadow-xl transform scale-105 transition-all hover:scale-110">
-              <BracketMatch match="{finalMatch}"/>
+              <BracketMatch match={finalMatch} />
             </div>
           </div>
         </div>
@@ -166,10 +124,10 @@ const TournamentBracket = ({ matches }) => {
 const HomePage = () => {
   const [matches, setMatches] = useState([]);
   const [syncing, setSyncing] = useState(false);
-  const [activeTab, setActiveTab] = useState('finished');
+  const [activeTab, setActiveTab] = useState('ongoing');
 
   const fetchMatches = () => {
-    fetch('[https://wc26-backend-1.onrender.com/api/matches](https://wc26-backend-1.onrender.com/api/matches)')
+    fetch('https://wc26-backend-1.onrender.com/api/matches')
       .then(res => res.json())
       .then(data => setMatches(data))
       .catch(err => console.error("Error fetching matches:", err));
@@ -179,7 +137,7 @@ const HomePage = () => {
 
   const handleSync = () => {
     setSyncing(true);
-    fetch('[https://wc26-backend-1.onrender.com/api/sync](https://wc26-backend-1.onrender.com/api/sync)', { method: 'POST' })
+    fetch('https://wc26-backend-1.onrender.com/api/sync', { method: 'POST' })
       .then(res => res.json())
       .then(data => { console.log(data.message); fetchMatches(); })
       .catch(err => console.error("Error syncing:", err))
@@ -195,7 +153,7 @@ const HomePage = () => {
   });
 
   return (
-    <div className="flex flex-col gap-12 w-full max-w-6xl mx-auto pt-10 px-4">
+    <div className="flex flex-col gap-12 w-full max-w-6xl mx-auto pt-10">
       <section className="relative w-full flex flex-col md:flex-row justify-between items-start md:items-center gap-12 animate-slide-up py-10">
         <div className="w-full md:w-1/3 flex flex-col gap-12 md:gap-24 items-start">
           <div className="text-4xl md:text-5xl font-black tracking-tighter flex items-center gap-3">
@@ -229,7 +187,7 @@ const HomePage = () => {
             ))}
           </div>
           <button onClick={handleSync} disabled={syncing} className="flex items-center space-x-2 text-sm bg-white border-2 border-[#111] text-[#111] px-5 py-2.5 rounded-full font-bold transition-all hover:bg-[#111] hover:text-white disabled:opacity-50">
-            <RefreshCw ''} 'animate-spin' : ? className="{syncing" size="{16}"/>
+            <RefreshCw size={16} className={syncing ? 'animate-spin' : ''} />
             <span>{syncing ? 'Syncing...' : 'Sync Live Data'}</span>
           </button>
         </div>
@@ -251,14 +209,14 @@ const HomePage = () => {
                 <div className="space-y-5">
                   <div className="flex justify-between items-center">
                     <div className="flex items-center space-x-4">
-                      <img src={`[https://flagcdn.com/w40/$](https://flagcdn.com/w40/$){getCountryCode(match.team1)}.png`} alt={match.team1} className="w-8 h-5 rounded-sm object-cover opacity-90" />
+                      <img src={`https://flagcdn.com/w40/${getCountryCode(match.team1)}.png`} alt={match.team1} className="w-8 h-5 rounded-sm object-cover opacity-90" />
                       <span className="font-bold text-xl tracking-tight">{match.team1}</span>
                     </div>
                     <span className={`font-black text-2xl ${match.score1 > match.score2 ? 'text-[#D4F870]' : 'text-white'}`}>{match.score1}</span>
                   </div>
                   <div className="flex justify-between items-center">
                     <div className="flex items-center space-x-4">
-                      <img src={`[https://flagcdn.com/w40/$](https://flagcdn.com/w40/$){getCountryCode(match.team2)}.png`} alt={match.team2} className="w-8 h-5 rounded-sm object-cover opacity-90" />
+                      <img src={`https://flagcdn.com/w40/${getCountryCode(match.team2)}.png`} alt={match.team2} className="w-8 h-5 rounded-sm object-cover opacity-90" />
                       <span className="font-bold text-xl tracking-tight">{match.team2}</span>
                     </div>
                     <span className={`font-black text-2xl ${match.score2 > match.score1 ? 'text-[#D4F870]' : 'text-white'}`}>{match.score2}</span>
@@ -270,13 +228,14 @@ const HomePage = () => {
         </div>
       </section>
       
-      <TournamentBracket matches="{matches}"/>
+      <TournamentBracket matches={matches} />
     </div>
   );
 };
 
+// --- UPGRADED SCORES PAGE (THE MYTHICAL ARENA DEBATE VAULT) ---
 const ScoresPage = () => {
-  const [mode, setMode] = useState("teams"); 
+  const [mode, setMode] = useState("teams"); // "teams" or "players"
   const [item1, setItem1] = useState("");
   const [item2, setItem2] = useState("");
   const [arenaResult, setArenaResult] = useState(null);
@@ -288,7 +247,7 @@ const ScoresPage = () => {
     setLoading(true);
     setError(null);
     try {
-      const response = await fetch("[https://wc26-backend-1.onrender.com/api/ai-compare](https://wc26-backend-1.onrender.com/api/ai-compare)", {
+      const response = await fetch("https://wc26-backend-1.onrender.com/api/ai-compare", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ item1: sideA, item2: sideB, mode: customMode })
@@ -312,6 +271,7 @@ const ScoresPage = () => {
     const awayNum = parseFloat(away) || 0;
     const total = homeNum + awayNum;
     const homeWidth = total === 0 ? 50 : (homeNum / total) * 100;
+    const awayWidth = total === 0 ? 50 : (awayNum / total) * 100;
     
     return (
       <div className="mb-5">
@@ -322,7 +282,7 @@ const ScoresPage = () => {
         </div>
         <div className="flex h-3 w-full rounded-full overflow-hidden bg-zinc-200">
           <div style={{ width: `${homeWidth}%` }} className="bg-[#111] transition-all duration-1000" />
-          <div style={{ width: `${100 - homeWidth}%` }} className="bg-[#D4F870] transition-all duration-1000" />
+          <div style={{ width: `${awayWidth}%` }} className="bg-[#D4F870] transition-all duration-1000" />
         </div>
       </div>
     );
@@ -342,15 +302,16 @@ const ScoresPage = () => {
   };
 
   return (
-    <div className="text-[#111] min-h-[75vh] flex flex-col md:flex-row gap-8 relative max-w-6xl mx-auto pt-8 px-4 animate-slide-up">
+    <div className="text-[#111] min-h-[75vh] flex flex-col md:flex-row gap-8 relative max-w-6xl mx-auto pt-8 animate-slide-up">
       
-      {/* Controller Panel */}
+      {/* Simulation Controller Panel */}
       <div className="w-full md:w-1/3 space-y-6">
         <div>
           <h1 className="text-4xl font-black tracking-tighter uppercase mb-2">AI Mythical Arena</h1>
           <p className="text-zinc-500 text-sm font-medium">Clash timeless teams and player legacies through machine intelligence.</p>
         </div>
 
+        {/* Mode Selector Toggle */}
         <div className="flex bg-zinc-200/60 p-1.5 rounded-2xl border border-zinc-300">
           <button 
             onClick={() => { setMode("teams"); setArenaResult(null); setItem1(""); setItem2(""); }}
@@ -366,6 +327,7 @@ const ScoresPage = () => {
           </button>
         </div>
 
+        {/* Input Blocks */}
         <div className="bg-white border border-zinc-200 p-6 rounded-[2rem] shadow-sm space-y-4">
           <div>
             <label className="text-[10px] uppercase tracking-widest font-black text-zinc-400 block mb-2">Contender Alpha</label>
@@ -398,11 +360,12 @@ const ScoresPage = () => {
             disabled={loading || !item1.trim() || !item2.trim()}
             className="w-full bg-[#111] text-[#D4F870] hover:bg-zinc-800 transition-colors font-black text-sm py-4 rounded-xl tracking-wider shadow-lg disabled:opacity-40 flex items-center justify-center gap-2"
           >
-            <Zap size="{16}"/>
+            <Zap size={16} />
             SIMULATE CLASH
           </button>
         </div>
 
+        {/* Classic Presets Showcase */}
         <div className="space-y-3">
           <div className="text-[10px] uppercase tracking-widest font-black text-zinc-400 px-1">Epic Ideas Table</div>
           {templates[mode].map((t, idx) => (
@@ -412,18 +375,19 @@ const ScoresPage = () => {
               className="w-full bg-white border border-zinc-200 text-left p-4 rounded-2xl hover:border-zinc-400 transition-all text-xs font-bold text-zinc-700 flex justify-between items-center group shadow-sm"
             >
               <span>{t.a} <span className="text-[#D4F870] mx-1 bg-black px-1.5 py-0.5 rounded-md">vs</span> {t.b}</span>
-              <Bot className="text-zinc-400 group-hover:text-black transition-colors" size="{14}"/>
+              <Bot size={14} className="text-zinc-400 group-hover:text-black transition-colors" />
             </button>
           ))}
         </div>
       </div>
 
-      {/* Results Display Board */}
+      {/* Dynamic Results Display Board */}
       <div className="w-full md:w-2/3 bg-white border border-zinc-200 rounded-[2rem] overflow-hidden flex flex-col shadow-2xl h-fit">
         
+        {/* Dynamic Matrix Header Block */}
         <div className="bg-[#1A1A1A] p-8 text-white relative">
           <div className="text-center text-xs text-[#D4F870] font-black uppercase tracking-widest mb-6 flex justify-center items-center gap-1">
-            <Sparkles size="{14}"/> AI Matrix Computation Arena
+            <Sparkles size={14} /> AI Matrix Computation Arena
           </div>
           
           <div className="flex justify-around items-center gap-4">
@@ -445,48 +409,52 @@ const ScoresPage = () => {
           </div>
         </div>
 
+        {/* Computational Breakdown Area */}
         <div className="p-8 md:p-12">
           {loading ? (
             <div className="flex flex-col justify-center items-center py-20 text-[#111]">
-              <RefreshCw className="animate-spin text-[#D4F870] mb-4" size="{44}"/>
+              <RefreshCw className="animate-spin text-[#D4F870] mb-4" size={44} />
               <p className="font-black uppercase tracking-widest text-sm text-zinc-400">Processing Mythical Variables...</p>
             </div>
           ) : error ? (
             <div className="flex flex-col items-center py-12 text-zinc-500 bg-zinc-50 rounded-2xl border border-zinc-200">
-              <AlertCircle className="text-red-500 mb-4" size="{40}"/>
+              <AlertCircle size={40} className="text-red-500 mb-4" />
               <p className="text-lg font-bold text-[#111]">{error}</p>
             </div>
           ) : arenaResult ? (
             <div className="space-y-10 animate-pop-in">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 
+                {/* Winner Spotlight Card */}
                 <div className="bg-[#111] text-white rounded-3xl p-6 flex flex-col justify-center shadow-lg relative overflow-hidden group">
                   <div className="absolute right-[-10px] bottom-[-10px] text-zinc-800 opacity-20 pointer-events-none transition-transform group-hover:scale-110">
-                    <Flame size="{120}"/>
+                    <Flame size={120} />
                   </div>
                   <div className="flex items-center space-x-3 mb-4">
-                    <div className="bg-[#D4F870] p-2.5 rounded-xl text-[#111]"><Award size="{20}"/></div>
+                    <div className="bg-[#D4F870] p-2.5 rounded-xl text-[#111]"><Award size={20} /></div>
                     <div className="text-xs text-[#D4F870] font-black uppercase tracking-widest">Showdown Apex</div>
                   </div>
                   <div className="font-black text-2xl relative z-10">{arenaResult.potm}</div>
                 </div>
 
+                {/* Tactical Verdict Description Text Card */}
                 <div className="bg-zinc-50 border border-zinc-200 rounded-3xl p-6 shadow-sm">
                   <div className="text-xs text-zinc-400 font-black uppercase tracking-widest mb-3">Tactical Verdict</div>
                   <p className="text-xs md:text-sm font-semibold text-zinc-600 leading-relaxed">{arenaResult.verdict}</p>
                 </div>
               </div>
 
+              {/* Dynamic Stats Bars Rendered straight from Llama Matrix */}
               <div className="pt-4 border-t border-zinc-100">
                 <h4 className="text-[10px] font-black tracking-widest uppercase text-zinc-400 mb-6">Calculated Performance Matrices</h4>
                 {arenaResult.stats && arenaResult.stats.map((st, i) => (
-                  <StatBar away="{st.away}" home="{st.home}" key="{i}" label="{st.label}"/>
+                  <StatBar key={i} label={st.label} home={st.home} away={st.away} />
                 ))}
               </div>
             </div>
           ) : (
             <div className="flex flex-col items-center justify-center py-20 text-zinc-400 text-center">
-              <Bot className="mb-4 opacity-40 text-black" size="{48}"/>
+              <Bot size={48} className="mb-4 opacity-40 text-black" />
               <p className="font-bold text-lg text-zinc-700">Arena Awaiting Matrix Initiation</p>
               <p className="text-xs max-w-xs mt-2 font-medium">Type in your parameters or pick one of the historical presets to generate high-fidelity AI metrics.</p>
             </div>
@@ -500,18 +468,11 @@ const ScoresPage = () => {
 
 const AiChatPage = () => {
   const [messages, setMessages] = useState([
-    { sender: 'bot', text: 'SYSTEM ONLINE. I am GROQ-Tactical. Ask me for predictions, setups, or database analysis.' }
+    { sender: 'bot', text: 'SYSTEM ONLINE. I am GROQ-Tactical. Ask me for predictions, setups, or data analysis.' }
   ]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const messagesEndRef = useRef(null);
-
-  const QUICK_PROMPTS = [
-    "Who is the current favorite based on match stats?",
-    "Analyze a physical 4-3-3 high defensive press setup.",
-    "Simulate potential group standings for the 2026 WC.",
-    "Who is the standout goalkeeper in the current database?"
-  ];
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -521,20 +482,19 @@ const AiChatPage = () => {
     scrollToBottom();
   }, [messages]);
 
-  const handleSend = async (customText = null) => {
-    const textToSend = customText || input;
-    if (!textToSend.trim()) return;
+  const handleSend = async () => {
+    if (!input.trim()) return;
 
-    const userMessage = { sender: 'user', text: textToSend };
+    const userMessage = { sender: 'user', text: input };
     setMessages(prev => [...prev, userMessage]);
-    if (!customText) setInput('');
+    setInput('');
     setIsLoading(true);
 
     try {
-      const response = await fetch('[https://wc26-backend-1.onrender.com/api/chat](https://wc26-backend-1.onrender.com/api/chat)', {
+      const response = await fetch('https://wc26-backend-1.onrender.com/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: textToSend })
+        body: JSON.stringify({ message: input })
       });
       const data = await response.json();
       
@@ -551,6 +511,7 @@ const AiChatPage = () => {
 
   return (
     <div className="max-w-5xl mx-auto pt-12 pb-16 px-4 md:px-0 animate-slide-up">
+      {/* MacBook Screen Bezel */}
       <div className="relative bg-zinc-900 p-2 md:p-3 rounded-[1.5rem] md:rounded-[2rem] shadow-[0_30px_60px_rgba(0,0,0,0.4)] border-[3px] md:border-[6px] border-zinc-800 z-20">
         
         {/* Camera Notch */}
@@ -558,14 +519,14 @@ const AiChatPage = () => {
            <div className="w-1.5 h-1.5 md:w-2 md:h-2 rounded-full bg-black border border-zinc-700 shadow-inner"></div>
         </div>
 
-        {/* Screen Content */}
+        {/* Screen Content (The Chat App) */}
         <div className="relative bg-zinc-50 rounded-lg md:rounded-xl overflow-hidden flex flex-col h-[70vh] shadow-inner border border-zinc-950">
           
           {/* Header */}
           <div className="bg-[#1A1A1A] p-5 md:p-6 flex items-center justify-between border-b border-zinc-800">
             <div className="flex items-center space-x-4">
               <div className="bg-[#D4F870] p-2.5 rounded-xl text-[#111] shadow-lg">
-                <Cpu size="{24}"/>
+                <Cpu size={24} />
               </div>
               <div>
                 <h1 className="text-xl md:text-2xl font-black text-white tracking-tighter uppercase">
@@ -576,13 +537,13 @@ const AiChatPage = () => {
             </div>
           </div>
 
-          {/* Chat Messages */}
+          {/* Chat Area */}
           <div className="flex-1 overflow-y-auto p-4 md:p-8 space-y-6 custom-scrollbar bg-zinc-50">
             {messages.map((msg, index) => (
               <div key={index} className={`flex ${msg.sender === 'user' ? 'justify-end' : 'justify-start'} animate-pop-in`}>
                 <div className={`max-w-[85%] flex items-end space-x-2 md:space-x-3 ${msg.sender === 'user' ? 'flex-row-reverse space-x-reverse' : 'flex-row'}`}>
                   <div className={`w-8 h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center flex-shrink-0 shadow-sm ${msg.sender === 'user' ? 'bg-[#111] text-white' : 'bg-white border-2 border-[#111] text-[#111]'}`}>
-                    {msg.sender === 'user' ? <span className="text-xs md:text-sm font-bold">U</span> : <Cpu size="{18}"/>}
+                    {msg.sender === 'user' ? <span className="text-xs md:text-sm font-bold">U</span> : <Cpu size={18} />}
                   </div>
                   <div className={`p-4 md:p-5 rounded-2xl md:rounded-3xl whitespace-pre-wrap text-xs md:text-sm leading-relaxed shadow-sm font-medium ${msg.sender === 'user' ? 'bg-[#D4F870] text-[#111] rounded-br-none' : 'bg-white text-[#111] border border-zinc-200 rounded-bl-none'}`}>
                     {msg.text}
@@ -600,20 +561,6 @@ const AiChatPage = () => {
             <div ref={messagesEndRef} />
           </div>
 
-          {/* Prompt Suggestion Bar */}
-          <div className="bg-zinc-100 px-5 py-3 border-t border-zinc-200 overflow-x-auto whitespace-nowrap flex gap-2">
-            {QUICK_PROMPTS.map((prompt, index) => (
-              <button 
-                key={index} 
-                onClick={() => handleSend(prompt)} 
-                disabled={isLoading}
-                className="bg-white border border-zinc-300 hover:border-[#111] text-[#111] rounded-full px-4 py-2 text-xs font-semibold shadow-sm transition-all shrink-0 disabled:opacity-50"
-              >
-                {prompt}
-              </button>
-            ))}
-          </div>
-
           {/* Input Area */}
           <div className="bg-white p-4 md:p-5 border-t border-zinc-200">
             <div className="flex items-center space-x-3 md:space-x-4">
@@ -621,20 +568,20 @@ const AiChatPage = () => {
                 type="text" 
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && handleSend()}
+                onKeyPress={(e) => e.key === 'Enter' && handleSend()}
                 placeholder="Ask for predictions or tactical analysis..."
                 disabled={isLoading}
                 className="flex-1 bg-zinc-100 border-none text-[#111] rounded-full px-4 py-3 md:px-6 md:py-4 text-sm md:text-base focus:outline-none focus:ring-2 focus:ring-[#111] font-medium placeholder-zinc-400 transition-all shadow-inner"
               />
-              <button onClick={() => handleSend()} disabled={isLoading || !input.trim()} className="bg-[#111] hover:bg-[#222] text-[#D4F870] p-3 md:p-4 rounded-full transition-all disabled:opacity-50 shadow-lg transform hover:scale-105">
-                <Send className="md:w-6 md:h-6 ml-0.5 md:ml-1" size="{20}"/>
+              <button onClick={handleSend} disabled={isLoading || !input.trim()} className="bg-[#111] hover:bg-[#222] text-[#D4F870] p-3 md:p-4 rounded-full transition-all disabled:opacity-50 shadow-lg transform hover:scale-105">
+                <Send size={20} className="md:w-6 md:h-6 ml-0.5 md:ml-1" />
               </button>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Laptop Lip Base */}
+      {/* MacBook Base Lip */}
       <div className="relative w-[110%] left-1/2 transform -translate-x-1/2 h-3 md:h-5 bg-gradient-to-b from-zinc-300 to-zinc-400 rounded-b-2xl md:rounded-b-[2rem] rounded-t-sm shadow-[0_20px_40px_rgba(0,0,0,0.2)] flex justify-center border-b-[2px] md:border-b-[3px] border-zinc-400 z-10 -mt-0.5 md:-mt-1">
         <div className="w-20 md:w-32 h-1.5 md:h-2 bg-zinc-400/80 rounded-b-md shadow-inner"></div>
       </div>
@@ -673,16 +620,7 @@ const WC_PLAYERS = [
   { id: 28, name: "Rafael Leão", pos: "FW", country: "Portugal" },
   { id: 29, name: "Declan Rice", pos: "MF", country: "England" },
   { id: 30, name: "Ronald Araujo", pos: "DF", country: "Uruguay" },
-  { id: 31, name: "Christian Pulisic", pos: "FW", country: "USA" },
-  { id: 32, name: "Mohamed Salah", pos: "FW", country: "Egypt" },
-  { id: 33, name: "Martin Ødegaard", pos: "MF", country: "Norway" },
-  { id: 34, name: "Bruno Fernandes", pos: "MF", country: "Portugal" },
-  { id: 35, name: "Son Heung-min", pos: "FW", country: "South Korea" },
-  { id: 36, name: "Bernardo Silva", pos: "MF", country: "Portugal" },
-  { id: 37, name: "Lautaro Martínez", pos: "FW", country: "Argentina" },
-  { id: 38, name: "Theo Hernández", pos: "DF", country: "France" },
-  { id: 39, name: "Alessandro Bastoni", pos: "DF", country: "Italy" },
-  { id: 40, name: "Manuel Neuer", pos: "GK", country: "Germany" }
+  { id: 31, name: "Christian Pulisic", pos: "FW", country: "USA" }
 ];
 
 const FORMATIONS = {
@@ -766,7 +704,7 @@ const MyXIPage = () => {
     const prompt = `I have built this Dream XI football team playing in a ${formation} formation: ${teamString}. You are an elite robotic football analyst. Rate this team out of 10. Give me a brief tactical breakdown. List 2 Pros and 2 Cons of this lineup. Format it cleanly without any intro fluff.`;
 
     try {
-      const response = await fetch("[https://wc26-backend-1.onrender.com/api/chat](https://wc26-backend-1.onrender.com/api/chat)", {
+      const response = await fetch("https://wc26-backend-1.onrender.com/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message: prompt })
@@ -784,7 +722,7 @@ const MyXIPage = () => {
   };
 
   return (
-    <div className="flex flex-col items-center max-w-5xl mx-auto pb-16 w-full pt-10 px-4 animate-slide-up">
+    <div className="flex flex-col items-center max-w-5xl mx-auto pb-16 w-full pt-10 animate-slide-up">
       <div className="w-full bg-white border border-zinc-200 p-6 md:p-8 rounded-[2rem] flex flex-col md:flex-row justify-between items-center mb-10 shadow-lg gap-6">
         <div className="text-center md:text-left">
           <h1 className="text-4xl font-black text-[#111] mb-2 tracking-tight uppercase">Draft Your XI</h1>
@@ -801,7 +739,7 @@ const MyXIPage = () => {
         </select>
       </div>
 
-      {/* Tactical Pitch Container */}
+      {/* Tactical Pitch */}
       <div className="relative w-full max-w-[550px] aspect-[2/3] bg-[#2E7D32] border-[6px] border-white rounded-3xl shadow-2xl overflow-hidden">
         <div className="absolute top-1/2 left-0 w-full h-1 bg-white/50 -translate-y-1/2"></div>
         <div className="absolute top-1/2 left-1/2 w-28 h-28 border-[4px] border-white/50 rounded-full -translate-x-1/2 -translate-y-1/2"></div>
@@ -821,7 +759,7 @@ const MyXIPage = () => {
               {player ? (
                 <>
                   <div className="w-14 h-14 md:w-16 md:h-16 bg-white rounded-full flex items-center justify-center border-4 border-[#111] shadow-2xl z-10 transition-transform group-hover:scale-110">
-                    <img src={`[https://flagcdn.com/w40/$](https://flagcdn.com/w40/$){getCountryCode(player.country)}.png`} alt="flag" className="w-8 opacity-100 rounded-sm" />
+                    <img src={`https://flagcdn.com/w40/${getCountryCode(player.country)}.png`} alt="flag" className="w-8 opacity-100 rounded-sm" />
                   </div>
                   <span className="mt-2 bg-white px-3 py-1 rounded-full text-[10px] md:text-xs font-black text-[#111] uppercase tracking-wider whitespace-nowrap z-20 shadow-md border border-zinc-200">
                     {player.name.split(" ").pop()}
@@ -830,7 +768,7 @@ const MyXIPage = () => {
               ) : (
                 <>
                   <div className="w-12 h-12 md:w-14 md:h-14 bg-black/20 backdrop-blur-sm rounded-full flex items-center justify-center border-2 border-white/60 border-dashed group-hover:border-white group-hover:bg-white/30 transition-all z-10 shadow-lg">
-                    <Plus className="text-white opacity-80 group-hover:opacity-100" size="{24}"/>
+                    <Plus size={24} className="text-white opacity-80 group-hover:opacity-100" />
                   </div>
                   <span className="mt-2 bg-[#111] px-3 py-1 rounded-full text-[10px] font-bold text-white z-20 shadow-sm uppercase tracking-widest">
                     {pos.role}
@@ -847,22 +785,22 @@ const MyXIPage = () => {
           onClick={handleAnalyzeTeam}
           className="mt-12 bg-[#1A1A1A] hover:bg-[#111] text-[#D4F870] font-black text-xl py-5 px-12 rounded-full transition-all shadow-2xl flex items-center gap-3 animate-pop-in hover:scale-105"
         >
-          <Bot size="{28}"/>
+          <Bot size={28} />
           INITIATE AI ANALYSIS
         </button>
       )}
 
-      {/* Player Selection Modal */}
+      {/* Player Search Modal */}
       {activeSlot !== null && (
         <div className="fixed inset-0 bg-[#F4F4F0]/90 backdrop-blur-md z-50 flex items-center justify-center p-4">
           <div className="bg-white border border-zinc-200 w-full max-w-md rounded-[2rem] overflow-hidden shadow-2xl flex flex-col max-h-[85vh] animate-pop-in">
             <div className="p-6 border-b border-zinc-100 flex justify-between items-center bg-white">
               <h3 className="text-[#111] font-black text-xl uppercase tracking-tight">Select {FORMATIONS[formation].find(p => p.id === activeSlot)?.role}</h3>
-              <button onClick={() => setActiveSlot(null)} className="text-zinc-400 hover:text-[#111] transition-colors"><X size="{28}"/></button>
+              <button onClick={() => setActiveSlot(null)} className="text-zinc-400 hover:text-[#111] transition-colors"><X size={28} /></button>
             </div>
             <div className="p-6 bg-zinc-50 border-b border-zinc-200">
               <div className="relative">
-                <Search className="absolute left-4 top-4 text-zinc-400" size="{20}"/>
+                <Search size={20} className="absolute left-4 top-4 text-zinc-400" />
                 <input 
                   type="text" 
                   placeholder="Search players..." 
@@ -881,7 +819,7 @@ const MyXIPage = () => {
                   className="w-full flex items-center justify-between p-4 hover:bg-zinc-50 rounded-2xl transition-colors group mb-2 border border-transparent hover:border-zinc-200"
                 >
                   <div className="flex items-center gap-4">
-                    <img src={`[https://flagcdn.com/w40/$](https://flagcdn.com/w40/$){getCountryCode(player.country)}.png`} alt={player.country} className="w-8 rounded-sm shadow-sm" />
+                    <img src={`https://flagcdn.com/w40/${getCountryCode(player.country)}.png`} alt={player.country} className="w-8 rounded-sm shadow-sm" />
                     <span className="text-[#111] font-bold text-lg">{player.name}</span>
                   </div>
                   <span className="text-xs font-black text-[#111] bg-[#D4F870] px-3 py-1.5 rounded-full tracking-widest">{player.pos}</span>
@@ -892,25 +830,25 @@ const MyXIPage = () => {
         </div>
       )}
 
-      {/* AI Assessment Report Drawer */}
+      {/* AI Analysis Result Modal */}
       {showAiModal && (
         <div className="fixed inset-0 bg-[#F4F4F0]/90 backdrop-blur-md z-50 flex items-center justify-center p-4">
           <div className="bg-white border border-zinc-200 w-full max-w-2xl rounded-[2rem] overflow-hidden shadow-2xl flex flex-col max-h-[90vh] animate-pop-in">
             <div className="p-6 md:p-8 border-b border-zinc-100 flex justify-between items-center bg-[#1A1A1A]">
               <div className="flex items-center gap-3 text-white font-black text-xl uppercase tracking-tight">
-                <Bot className="text-[#D4F870]" size="{28}"/>
+                <Bot size={28} className="text-[#D4F870]" />
                 <span>Squad Assessment</span>
               </div>
-              <button onClick={() => setShowAiModal(false)} className="text-zinc-500 hover:text-white transition-colors"><X size="{32}"/></button>
+              <button onClick={() => setShowAiModal(false)} className="text-zinc-500 hover:text-white transition-colors"><X size={32} /></button>
             </div>
             <div className="p-8 md:p-10 overflow-y-auto text-[#111] text-base md:text-lg font-medium leading-relaxed whitespace-pre-wrap bg-white custom-scrollbar">
               {isAnalyzing ? (
                 <div className="flex flex-col items-center justify-center py-20 text-[#111]">
-                  <RefreshCw className="animate-spin mb-6 text-[#D4F870]" size="{56}"/>
+                  <RefreshCw className="animate-spin mb-6 text-[#D4F870]" size={56} />
                   <p className="font-bold tracking-widest uppercase text-zinc-400">Processing Tactical Parameters...</p>
                 </div>
               ) : (
-                <div className="animate-slide-up tracking-normal">
+                <div className="animate-slide-up">
                   {aiAnalysis}
                 </div>
               )}
@@ -926,13 +864,13 @@ export default function App() {
   return (
     <Router>
       <div className="min-h-screen">
-        <Navbar/>
+        <Navbar />
         <main className="w-full">
           <Routes>
-            <Route element="{<HomePage" path="/"/>} />
-            <Route element="{<ScoresPage" path="/scores"/>} />
-            <Route element="{<AiChatPage" path="/groq-coach"/>} />
-            <Route element="{<MyXIPage" path="/my-xi"/>} />
+            <Route path="/" element={<HomePage />} />
+            <Route path="/scores" element={<ScoresPage />} />
+            <Route path="/groq-coach" element={<AiChatPage />} />
+            <Route path="/my-xi" element={<MyXIPage />} />
           </Routes>
         </main>
       </div>
