@@ -329,7 +329,7 @@ const ScoresPage = () => {
     teams: [
       { a: "Barcelona 2012", b: "Germany 2014" },
       { a: "Real Madrid 2017", b: "Man City 2023" },
-      { a: "Arsenal 2004", b: "AC Milan 1990" } // Shortened for mobile
+      { a: "Arsenal 2004", b: "AC Milan 1990" } 
     ],
     players: [
       { a: "Thierry Henry", b: "Z. Ibrahimovic" },
@@ -484,9 +484,21 @@ const ScoresPage = () => {
               {/* Dynamic Stats Bars */}
               <div className="pt-4 border-t border-zinc-100">
                 <h4 className="text-[10px] font-black tracking-widest uppercase text-zinc-400 mb-4 md:mb-6">Calculated Performance Matrices</h4>
-                {arenaResult.stats && arenaResult.stats.map((st, i) => (
-                  <StatBar key={i} label={st.label} home={st.home} away={st.away} />
-                ))}
+                {arenaResult.stats && arenaResult.stats.map((st, i) => {
+                  
+                  // Define our mode-specific labels
+                  const playerLabels = ["Pace", "Shooting", "Passing", "Dribbling", "Defence", "Physical"];
+                  const teamLabels = ["Tactical Ability", "Firepower", "Defensive Solidity", "Midfield Control", "Team Chemistry", "Squad Depth"];
+                  
+                  // Apply the correct label based on the current mode
+                  const displayLabel = mode === "players" 
+                    ? (playerLabels[i] || st.label) 
+                    : (teamLabels[i] || st.label);
+
+                  return (
+                    <StatBar key={i} label={displayLabel} home={st.home} away={st.away} />
+                  );
+                })}
               </div>
             </div>
           ) : (
