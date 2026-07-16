@@ -233,7 +233,7 @@ const HomePage = () => {
   );
 };
 
-// --- UPGRADED SCORES PAGE (THE MYTHICAL ARENA DEBATE VAULT) ---
+// --- ARENA DEBATE PAGE ---
 const ScoresPage = () => {
   const [mode, setMode] = useState("teams"); // "teams" or "players"
   const [item1, setItem1] = useState("");
