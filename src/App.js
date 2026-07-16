@@ -1,7 +1,7 @@
 // App.js
 import React, { useState, useEffect, useRef } from 'react';
 import { BrowserRouter as Router, Routes, Route, Link, useLocation } from 'react-router-dom';
-import { Home, Activity, Cpu, Shield, RefreshCw, X, Calendar, AlertCircle, Award, Send, Terminal, Plus, Search, Bot, ArrowRight } from 'lucide-react';
+import { Home, Cpu, RefreshCw, X, Calendar, AlertCircle, Award, Send, Plus, Search, Bot, Zap, Flame, Sparkles } from 'lucide-react';
 import './App.css'; 
 
 // --- UTILS ---
@@ -33,7 +33,7 @@ const Navbar = () => {
   const location = useLocation();
   const navItems = [
     { path: '/', label: 'Home' },
-    { path: '/scores', label: 'Scores' },
+    { path: '/scores', label: 'AI Arena' },
     { path: '/groq-coach', label: 'Groq AI' },
     { path: '/my-xi', label: 'My XI' },
   ];
@@ -154,8 +154,6 @@ const HomePage = () => {
 
   return (
     <div className="flex flex-col gap-12 w-full max-w-6xl mx-auto pt-10">
-      
-      {/* Massive Typography Hero Section mimicking the Reference */}
       <section className="relative w-full flex flex-col md:flex-row justify-between items-start md:items-center gap-12 animate-slide-up py-10">
         <div className="w-full md:w-1/3 flex flex-col gap-12 md:gap-24 items-start">
           <div className="text-4xl md:text-5xl font-black tracking-tighter flex items-center gap-3">
@@ -174,7 +172,7 @@ const HomePage = () => {
         </div>
       </section>
 
-      {/* Match Center - High Contrast Design */}
+      {/* Match Center */}
       <section className="w-full animate-slide-up delay-100 mt-8">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4 border-b-2 border-zinc-200 pb-4">
           <div className="flex space-x-6">
@@ -235,49 +233,40 @@ const HomePage = () => {
   );
 };
 
+// --- UPGRADED SCORES PAGE (THE MYTHICAL ARENA DEBATE VAULT) ---
 const ScoresPage = () => {
-  const [finishedMatches, setFinishedMatches] = useState([]);
-  const [selectedMatch, setSelectedMatch] = useState(null);
-  const [deepStats, setDeepStats] = useState(null);
-  const [loadingStats, setLoadingStats] = useState(false);
-  const [statError, setStatError] = useState(null);
+  const [mode, setMode] = useState("teams"); // "teams" or "players"
+  const [item1, setItem1] = useState("");
+  const [item2, setItem2] = useState("");
+  const [arenaResult, setArenaResult] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
 
-  useEffect(() => {
-    fetch('https://wc26-backend-1.onrender.com/api/matches')
-      .then(res => res.json())
-      .then(data => {
-        const sortedFinished = data.filter(m => m.status === 'FINISHED' || m.status === 'AWARDED').sort((a, b) => new Date(b.utc_date) - new Date(a.utc_date));
-        setFinishedMatches(sortedFinished);
-      })
-      .catch(err => console.error("Error fetching matches:", err));
-  }, []);
-
-  useEffect(() => {
-    if (selectedMatch) {
-      setLoadingStats(true);
-      setStatError(null);
-      fetch(`https://wc26-backend-1.onrender.com/api/match-stats/${selectedMatch.team1}/${selectedMatch.team2}`)
-        .then(res => res.json())
-        .then(data => {
-          if (data.error) {
-            setStatError(data.message);
-            setDeepStats(null);
-          } else {
-            setDeepStats(data.stats);
-          }
-          setLoadingStats(false);
-        })
-        .catch(err => {
-          setStatError("Failed to connect to stats server.");
-          setLoadingStats(false);
-        });
-    } else {
-      setDeepStats(null);
-      setStatError(null);
+  const triggerSimulation = async (sideA, sideB, customMode = mode) => {
+    if (!sideA.trim() || !sideB.trim()) return;
+    setLoading(true);
+    setError(null);
+    try {
+      const response = await fetch("https://wc26-backend-1.onrender.com/api/ai-compare", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ item1: sideA, item2: sideB, mode: customMode })
+      });
+      const data = await response.json();
+      if (data.error) {
+        setError(data.message);
+        setArenaResult(null);
+      } else {
+        setArenaResult(data.arena);
+      }
+    } catch (err) {
+      setError("AI Simulation hub failed to respond.");
+    } finally {
+      setLoading(false);
     }
-  }, [selectedMatch]);
+  };
 
-  const StatBar = ({ label, home, away, isPercent = false }) => {
+  const StatBar = ({ label, home, away }) => {
     const homeNum = parseFloat(home) || 0;
     const awayNum = parseFloat(away) || 0;
     const total = homeNum + awayNum;
@@ -287,9 +276,9 @@ const ScoresPage = () => {
     return (
       <div className="mb-5">
         <div className="flex justify-between text-sm font-bold mb-2">
-          <span className={homeNum > awayNum ? "text-[#111]" : "text-zinc-400"}>{home}{isPercent ? '%' : ''}</span>
+          <span className={homeNum > awayNum ? "text-[#111]" : "text-zinc-400"}>{home}%</span>
           <span className="text-zinc-500 uppercase text-[10px] tracking-widest">{label}</span>
-          <span className={awayNum > homeNum ? "text-[#111]" : "text-zinc-400"}>{away}{isPercent ? '%' : ''}</span>
+          <span className={awayNum > homeNum ? "text-[#111]" : "text-zinc-400"}>{away}%</span>
         </div>
         <div className="flex h-3 w-full rounded-full overflow-hidden bg-zinc-200">
           <div style={{ width: `${homeWidth}%` }} className="bg-[#111] transition-all duration-1000" />
@@ -299,124 +288,180 @@ const ScoresPage = () => {
     );
   };
 
-  const safeStats = {
-      possession: deepStats?.possession ?? { home: 50, away: 50 },
-      xg: deepStats?.xg ?? { home: "0.00", away: "0.00" },
-      shots: deepStats?.shots ?? { home: 0, away: 0 },
-      shots_on_target: deepStats?.shots_on_target ?? { home: 0, away: 0 },
-      chances_created: deepStats?.chances_created ?? { home: 0, away: 0 },
-      potm: deepStats?.potm ?? "N/A",
-      goals: deepStats?.goals ?? []
+  const templates = {
+    teams: [
+      { a: "Barcelona 2012", b: "Germany 2014" },
+      { a: "Real Madrid 2017", b: "Man City 2023" },
+      { a: "Arsenal Invincibles 2004", b: "AC Milan 1990" }
+    ],
+    players: [
+      { a: "Thierry Henry", b: "Zlatan Ibrahimovic" },
+      { a: "Ronaldinho", b: "Neymar Jr" },
+      { a: "Zinedine Zidane", b: "Andres Iniesta" }
+    ]
   };
 
   return (
     <div className="text-[#111] min-h-[75vh] flex flex-col md:flex-row gap-8 relative max-w-6xl mx-auto pt-8 animate-slide-up">
-      <div className={`w-full ${selectedMatch ? 'md:w-1/3 hidden md:block' : 'w-full'} space-y-4`}>
-        <div className="flex items-center justify-between mb-8">
-          <h1 className="text-4xl font-black tracking-tighter uppercase">Results</h1>
+      
+      {/* Simulation Controller Panel */}
+      <div className="w-full md:w-1/3 space-y-6">
+        <div>
+          <h1 className="text-4xl font-black tracking-tighter uppercase mb-2">AI Mythical Arena</h1>
+          <p className="text-zinc-500 text-sm font-medium">Clash timeless teams and player legacies through machine intelligence.</p>
         </div>
-        {finishedMatches.length === 0 ? (
-           <div className="text-zinc-500 bg-white p-8 rounded-3xl border border-zinc-200 shadow-sm text-center font-medium">No finished matches available.</div>
-        ) : (
-          finishedMatches.map(match => (
-            <button key={match.id} onClick={() => setSelectedMatch(match)} className={`w-full text-left bg-white border transition-all p-5 rounded-3xl ${selectedMatch?.id === match.id ? 'border-[#111] shadow-lg scale-[1.02]' : 'border-zinc-200 hover:border-zinc-400 hover:shadow-md'}`}>
-              <div className="text-xs text-zinc-400 mb-3 font-medium uppercase tracking-wider">{formatToIST(match.utc_date)}</div>
-              <div className="flex justify-between items-center mb-3">
-                <div className="flex items-center space-x-3">
-                  <img src={`https://flagcdn.com/w20/${getCountryCode(match.team1)}.png`} className="w-6 h-4 object-cover rounded-sm shadow-sm" alt="flag" />
-                  <span className="font-bold text-lg">{match.team1}</span>
-                </div>
-                <span className="font-black text-xl">{match.score1}</span>
-              </div>
-              <div className="flex justify-between items-center">
-                <div className="flex items-center space-x-3">
-                  <img src={`https://flagcdn.com/w20/${getCountryCode(match.team2)}.png`} className="w-6 h-4 object-cover rounded-sm shadow-sm" alt="flag" />
-                  <span className="font-bold text-lg">{match.team2}</span>
-                </div>
-                <span className="font-black text-xl">{match.score2}</span>
-              </div>
+
+        {/* Mode Selector Toggle */}
+        <div className="flex bg-zinc-200/60 p-1.5 rounded-2xl border border-zinc-300">
+          <button 
+            onClick={() => { setMode("teams"); setArenaResult(null); setItem1(""); setItem2(""); }}
+            className={`flex-1 py-3 text-center font-bold text-xs uppercase tracking-wider rounded-xl transition-all ${mode === "teams" ? "bg-[#111] text-white shadow-md" : "text-zinc-500 hover:text-black"}`}
+          >
+            Team Showdown
+          </button>
+          <button 
+            onClick={() => { setMode("players"); setArenaResult(null); setItem1(""); setItem2(""); }}
+            className={`flex-1 py-3 text-center font-bold text-xs uppercase tracking-wider rounded-xl transition-all ${mode === "players" ? "bg-[#111] text-white shadow-md" : "text-zinc-500 hover:text-black"}`}
+          >
+            Player Duel
+          </button>
+        </div>
+
+        {/* Input Blocks */}
+        <div className="bg-white border border-zinc-200 p-6 rounded-[2rem] shadow-sm space-y-4">
+          <div>
+            <label className="text-[10px] uppercase tracking-widest font-black text-zinc-400 block mb-2">Contender Alpha</label>
+            <input 
+              type="text" 
+              placeholder={mode === "teams" ? "e.g., Barcelona 2012" : "e.g., Thierry Henry"}
+              value={item1}
+              onChange={(e) => setItem1(e.target.value)}
+              className="w-full bg-zinc-100 border border-transparent rounded-xl px-4 py-3.5 text-sm font-bold focus:outline-none focus:border-black placeholder-zinc-400 transition-all"
+            />
+          </div>
+          
+          <div className="flex justify-center my-1">
+            <div className="bg-[#D4F870] text-[#111] font-black text-xs px-3 py-1 rounded-full shadow-sm tracking-widest">VS</div>
+          </div>
+
+          <div>
+            <label className="text-[10px] uppercase tracking-widest font-black text-zinc-400 block mb-2">Contender Beta</label>
+            <input 
+              type="text" 
+              placeholder={mode === "teams" ? "e.g., Germany 2014" : "e.g., Zlatan Ibrahimovic"}
+              value={item2}
+              onChange={(e) => setItem2(e.target.value)}
+              className="w-full bg-zinc-100 border border-transparent rounded-xl px-4 py-3.5 text-sm font-bold focus:outline-none focus:border-black placeholder-zinc-400 transition-all"
+            />
+          </div>
+
+          <button 
+            onClick={() => triggerSimulation(item1, item2)}
+            disabled={loading || !item1.trim() || !item2.trim()}
+            className="w-full bg-[#111] text-[#D4F870] hover:bg-zinc-800 transition-colors font-black text-sm py-4 rounded-xl tracking-wider shadow-lg disabled:opacity-40 flex items-center justify-center gap-2"
+          >
+            <Zap size={16} />
+            SIMULATE CLASH
+          </button>
+        </div>
+
+        {/* Classic Presets Showcase */}
+        <div className="space-y-3">
+          <div className="text-[10px] uppercase tracking-widest font-black text-zinc-400 px-1">Epic Ideas Table</div>
+          {templates[mode].map((t, idx) => (
+            <button 
+              key={idx} 
+              onClick={() => { setItem1(t.a); setItem2(t.b); triggerSimulation(t.a, t.b); }}
+              className="w-full bg-white border border-zinc-200 text-left p-4 rounded-2xl hover:border-zinc-400 transition-all text-xs font-bold text-zinc-700 flex justify-between items-center group shadow-sm"
+            >
+              <span>{t.a} <span className="text-[#D4F870] mx-1 bg-black px-1.5 py-0.5 rounded-md">vs</span> {t.b}</span>
+              <Bot size={14} className="text-zinc-400 group-hover:text-black transition-colors" />
             </button>
-          ))
-        )}
+          ))}
+        </div>
       </div>
 
-      {selectedMatch && (
-        <div className="w-full md:w-2/3 bg-white border border-zinc-200 rounded-[2rem] overflow-hidden flex flex-col shadow-2xl h-fit animate-pop-in">
-          <div className="bg-[#1A1A1A] p-8 relative text-white">
-            <button onClick={() => setSelectedMatch(null)} className="absolute top-6 right-6 text-zinc-400 hover:text-[#D4F870] md:hidden transition-colors"><X size={24} /></button>
-            <div className="text-center text-xs text-[#D4F870] font-bold uppercase tracking-widest mb-8">{selectedMatch.stage.replace('_', ' ')}</div>
-            <div className="flex justify-around items-center">
-              <div className="flex flex-col items-center">
-                <img src={`https://flagcdn.com/w80/${getCountryCode(selectedMatch.team1)}.png`} className="w-20 md:w-28 rounded-lg shadow-2xl mb-4" alt={selectedMatch.team1} />
-                <span className="font-black text-xl md:text-2xl tracking-tight">{selectedMatch.team1}</span>
-              </div>
-              <div className="text-5xl md:text-7xl font-black flex space-x-6">
-                <span>{selectedMatch.score1}</span><span className="text-zinc-600">-</span><span>{selectedMatch.score2}</span>
-              </div>
-              <div className="flex flex-col items-center">
-                <img src={`https://flagcdn.com/w80/${getCountryCode(selectedMatch.team2)}.png`} className="w-20 md:w-28 rounded-lg shadow-2xl mb-4" alt={selectedMatch.team2} />
-                <span className="font-black text-xl md:text-2xl tracking-tight">{selectedMatch.team2}</span>
-              </div>
-            </div>
-            <div className="text-center mt-10 text-zinc-400 text-xs flex items-center justify-center space-x-2 font-medium">
-              <Calendar size={14} /><span>{formatToIST(selectedMatch.utc_date)}</span>
-            </div>
+      {/* Dynamic Results Display Board */}
+      <div className="w-full md:w-2/3 bg-white border border-zinc-200 rounded-[2rem] overflow-hidden flex flex-col shadow-2xl h-fit">
+        
+        {/* Dynamic Matrix Header Block */}
+        <div className="bg-[#1A1A1A] p-8 text-white relative">
+          <div className="text-center text-xs text-[#D4F870] font-black uppercase tracking-widest mb-6 flex justify-center items-center gap-1">
+            <Sparkles size={14} /> AI Matrix Computation Arena
           </div>
+          
+          <div className="flex justify-around items-center gap-4">
+            <div className="flex flex-col items-center w-1/3 text-center">
+              <div className="w-12 h-12 bg-zinc-800 rounded-2xl mb-3 flex items-center justify-center font-black text-xl border border-zinc-700">A</div>
+              <span className="font-black text-base md:text-xl tracking-tight line-clamp-2">{arenaResult ? arenaResult.title1 : item1 || "Alpha"}</span>
+            </div>
 
-          <div className="p-8 md:p-12">
-            <h3 className="text-2xl font-black mb-8 text-[#111] tracking-tight">Match Statistics</h3>
-            
-            {loadingStats ? (
-              <div className="flex flex-col justify-center items-center py-16 text-[#111]">
-                 <RefreshCw className="animate-spin text-[#D4F870] mb-4" size={40} />
-                 <p className="font-bold">Fetching real-time analytics...</p>
-              </div>
-            ) : statError ? (
-              <div className="flex flex-col items-center py-12 text-zinc-500 bg-zinc-50 rounded-2xl border border-zinc-200">
-                 <AlertCircle size={40} className="text-red-500 mb-4" />
-                 <p className="text-lg font-bold text-[#111]">{statError}</p>
-                 <p className="text-sm mt-2 text-center max-w-sm">Deep statistical data is currently unavailable for this specific match.</p>
-              </div>
-            ) : deepStats ? (
-              <div className="space-y-10">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="bg-[#111] text-white rounded-3xl p-6 flex flex-col justify-center shadow-lg">
-                        <div className="flex items-center space-x-3 mb-4">
-                            <div className="bg-[#D4F870] p-2.5 rounded-xl text-[#111]"><Award size={24} /></div>
-                            <div className="text-xs text-[#D4F870] font-bold uppercase tracking-widest">Top Player</div>
-                        </div>
-                        <div className="font-black text-2xl">{safeStats.potm}</div>
-                    </div>
+            <div className="text-4xl md:text-6xl font-black flex space-x-4 shrink-0 bg-black/40 px-6 py-4 rounded-3xl border border-zinc-800/80">
+              <span>{arenaResult ? arenaResult.score1 : "-"}</span>
+              <span className="text-zinc-600">:</span>
+              <span>{arenaResult ? arenaResult.score2 : "-"}</span>
+            </div>
 
-                    <div className="bg-zinc-50 border border-zinc-200 rounded-3xl p-6 shadow-sm">
-                        <div className="text-xs text-zinc-500 font-bold uppercase tracking-widest mb-4">Goalscorers</div>
-                        {safeStats.goals.length > 0 ? (
-                            <ul className="text-sm space-y-3">
-                                {safeStats.goals.map((g, i) => (
-                                    <li key={i} className="flex justify-between border-b border-zinc-200 pb-2 font-medium">
-                                        <span className="text-[#111]">{g.player}</span>
-                                        <span className="text-zinc-500 font-bold">{g.time}'</span>
-                                    </li>
-                                ))}
-                            </ul>
-                        ) : (
-                            <div className="text-zinc-500 text-sm font-medium">No goal data available.</div>
-                        )}
-                    </div>
-                </div>
-
-                <div className="pt-4">
-                    <StatBar label="Possession" home={safeStats.possession.home} away={safeStats.possession.away} isPercent={true} />
-                    <StatBar label="Expected Goals" home={safeStats.xg.home} away={safeStats.xg.away} />
-                    <StatBar label="Total Shots" home={safeStats.shots.home} away={safeStats.shots.away} />
-                    <StatBar label="Shots on Target" home={safeStats.shots_on_target.home} away={safeStats.shots_on_target.away} />
-                    <StatBar label="Big Chances" home={safeStats.chances_created.home} away={safeStats.chances_created.away} />
-                </div>
-              </div>
-            ) : null}
+            <div className="flex flex-col items-center w-1/3 text-center">
+              <div className="w-12 h-12 bg-zinc-800 rounded-2xl mb-3 flex items-center justify-center font-black text-xl border border-zinc-700">B</div>
+              <span className="font-black text-base md:text-xl tracking-tight line-clamp-2">{arenaResult ? arenaResult.title2 : item2 || "Beta"}</span>
+            </div>
           </div>
         </div>
-      )}
+
+        {/* Computational Breakdown Area */}
+        <div className="p-8 md:p-12">
+          {loading ? (
+            <div className="flex flex-col justify-center items-center py-20 text-[#111]">
+              <RefreshCw className="animate-spin text-[#D4F870] mb-4" size={44} />
+              <p className="font-black uppercase tracking-widest text-sm text-zinc-400">Processing Mythical Variables...</p>
+            </div>
+          ) : error ? (
+            <div className="flex flex-col items-center py-12 text-zinc-500 bg-zinc-50 rounded-2xl border border-zinc-200">
+              <AlertCircle size={40} className="text-red-500 mb-4" />
+              <p className="text-lg font-bold text-[#111]">{error}</p>
+            </div>
+          ) : arenaResult ? (
+            <div className="space-y-10 animate-pop-in">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                
+                {/* Winner Spotlight Card */}
+                <div className="bg-[#111] text-white rounded-3xl p-6 flex flex-col justify-center shadow-lg relative overflow-hidden group">
+                  <div className="absolute right-[-10px] bottom-[-10px] text-zinc-800 opacity-20 pointer-events-none transition-transform group-hover:scale-110">
+                    <Flame size={120} />
+                  </div>
+                  <div className="flex items-center space-x-3 mb-4">
+                    <div className="bg-[#D4F870] p-2.5 rounded-xl text-[#111]"><Award size={20} /></div>
+                    <div className="text-xs text-[#D4F870] font-black uppercase tracking-widest">Showdown Apex</div>
+                  </div>
+                  <div className="font-black text-2xl relative z-10">{arenaResult.potm}</div>
+                </div>
+
+                {/* Tactical Verdict Description Text Card */}
+                <div className="bg-zinc-50 border border-zinc-200 rounded-3xl p-6 shadow-sm">
+                  <div className="text-xs text-zinc-400 font-black uppercase tracking-widest mb-3">Tactical Verdict</div>
+                  <p className="text-xs md:text-sm font-semibold text-zinc-600 leading-relaxed">{arenaResult.verdict}</p>
+                </div>
+              </div>
+
+              {/* Dynamic Stats Bars Rendered straight from Llama Matrix */}
+              <div className="pt-4 border-t border-zinc-100">
+                <h4 className="text-[10px] font-black tracking-widest uppercase text-zinc-400 mb-6">Calculated Performance Matrices</h4>
+                {arenaResult.stats && arenaResult.stats.map((st, i) => (
+                  <StatBar key={i} label={st.label} home={st.home} away={st.away} />
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="flex flex-col items-center justify-center py-20 text-zinc-400 text-center">
+              <Bot size={48} className="mb-4 opacity-40 text-black" />
+              <p className="font-bold text-lg text-zinc-700">Arena Awaiting Matrix Initiation</p>
+              <p className="text-xs max-w-xs mt-2 font-medium">Type in your parameters or pick one of the historical presets to generate high-fidelity AI metrics.</p>
+            </div>
+          )}
+        </div>
+      </div>
+
     </div>
   );
 };
@@ -536,9 +581,8 @@ const AiChatPage = () => {
         </div>
       </div>
 
-      {/* MacBook Base Lip (The aluminum bottom edge) */}
+      {/* MacBook Base Lip */}
       <div className="relative w-[110%] left-1/2 transform -translate-x-1/2 h-3 md:h-5 bg-gradient-to-b from-zinc-300 to-zinc-400 rounded-b-2xl md:rounded-b-[2rem] rounded-t-sm shadow-[0_20px_40px_rgba(0,0,0,0.2)] flex justify-center border-b-[2px] md:border-b-[3px] border-zinc-400 z-10 -mt-0.5 md:-mt-1">
-        {/* Trackpad Indent Illusion */}
         <div className="w-20 md:w-32 h-1.5 md:h-2 bg-zinc-400/80 rounded-b-md shadow-inner"></div>
       </div>
     </div>
@@ -679,8 +723,6 @@ const MyXIPage = () => {
 
   return (
     <div className="flex flex-col items-center max-w-5xl mx-auto pb-16 w-full pt-10 animate-slide-up">
-      
-      {/* Top Controls - High Contrast */}
       <div className="w-full bg-white border border-zinc-200 p-6 md:p-8 rounded-[2rem] flex flex-col md:flex-row justify-between items-center mb-10 shadow-lg gap-6">
         <div className="text-center md:text-left">
           <h1 className="text-4xl font-black text-[#111] mb-2 tracking-tight uppercase">Draft Your XI</h1>
@@ -697,7 +739,7 @@ const MyXIPage = () => {
         </select>
       </div>
 
-      {/* Tactical Pitch - Clean Green */}
+      {/* Tactical Pitch */}
       <div className="relative w-full max-w-[550px] aspect-[2/3] bg-[#2E7D32] border-[6px] border-white rounded-3xl shadow-2xl overflow-hidden">
         <div className="absolute top-1/2 left-0 w-full h-1 bg-white/50 -translate-y-1/2"></div>
         <div className="absolute top-1/2 left-1/2 w-28 h-28 border-[4px] border-white/50 rounded-full -translate-x-1/2 -translate-y-1/2"></div>
